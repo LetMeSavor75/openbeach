@@ -51,6 +51,27 @@ OBL_TEST_CASE("text renderer: forced line break and font-height spacing")
     OBL_CHECK(lines[1] == u"def");
     OBL_CHECK_EQ(ys[1], 10);
 }
+OBL_TEST_CASE("text renderer: wide glyph table looks up Unicode and wraps CJK without spaces")
+{
+    auto font = std::make_unique<ui::BitmapFont>();
+    const ui::WideGlyph glyphs[] = {
+            {u'?', {0, 0, 6, 12}},
+            {u'A', {6, 0, 12, 12}},
+            {u'中', {12, 0, 24, 12}},
+            {u'文', {24, 0, 36, 12}},
+    };
+    font->m_wideGlyphs = glyphs;
+    font->m_wideCount = 4;
+    font->m_size = 12;
+    OBL_CHECK_EQ(text_renderer::Measure(*font, u"中文A?"), 36u);
+    OBL_CHECK_EQ(text_renderer::Measure(*font, u"中X"), 18u); // X is missing: the '?' glyph
+    OBL_CHECK_EQ(text_renderer::CountLines(*font, u"中文中文", 24, 0), 2);
+    OBL_CHECK_EQ(text_renderer::WrappedWidth(*font, u"中文中文", 24, 0), 24u);
+    std::array<Char16, 16> text{u'中', u'文', u'中', u'文', 0};
+    text_renderer::Truncate(*font, text.data(), 30);
+    OBL_CHECK(Text16(text.data()) == u"中...");
+}
+
 OBL_TEST_CASE("text renderer: outline black wins and 32-bit destination depth survives")
 {
     ui::TextRenderer renderer{};

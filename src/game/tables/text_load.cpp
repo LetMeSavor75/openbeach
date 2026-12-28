@@ -18,8 +18,8 @@ namespace obl::text_load {
 namespace {
 using nlohmann::json;
 
-// Text table selection follows the settings language order: English, French, Italian, German, Spanish and Polish.
-constexpr const char* kLanguages[] = {"en", "fr", "it", "de", "es", "pl"};
+// Text table selection follows the settings language order: English, French, Italian, German, Spanish, Polish and Chinese.
+constexpr const char* kLanguages[] = {"en", "fr", "it", "de", "es", "pl", "zh"};
 static_assert(std::size(kLanguages) == kLanguageCount);
 
 // The key of a pair is an identifier: ASCII, as the engine's table keys are (text_table.h).
@@ -136,8 +136,8 @@ bool OnlyAdds(const std::filesystem::path& file)
 }
 
 // The first `keep` entries stay as they are: for them the patch changes nothing.
-void ApplyPatch(const std::filesystem::path& file, bool polish, std::vector<text::Entry>& entries, std::map<std::string, size_t>& index,
-        size_t keep)
+void ApplyPatch(const std::filesystem::path& file, std::string_view language, std::vector<text::Entry>& entries,
+        std::map<std::string, size_t>& index, size_t keep)
 {
     const std::string where = "mod " + ModName(file) + ": " + file.string();
     const bool onlyAdds = OnlyAdds(file);
@@ -158,7 +158,7 @@ void ApplyPatch(const std::filesystem::path& file, bool polish, std::vector<text
         if (!value.is_string()) throw PatchFailure(where + ": key " + key + ": value is not a string");
         for (char c : key)
             if (static_cast<unsigned char>(c) >= 0x80) throw PatchFailure(where + ": key " + key + ": not ASCII");
-        const std::u16string units = EngineValue(code_page::Utf8ToUtf16(value.get<std::string>()), polish);
+        const std::u16string units = EngineValue(code_page::Utf8ToUtf16(value.get<std::string>()), language);
         // The table looks keys up ignoring case, so a patch for "Key" replaces "KEY".
         const auto found = index.find(LowerKey(key));
         if (found != index.end()) {
@@ -177,11 +177,10 @@ bool ReadBase(const std::filesystem::path& file, std::string_view language, cons
 {
     if (!IsFile(file)) return false;
     const json document = ReadDocument(file, schemas);
-    const bool polish = language == "pl";
     for (const json& pair : document.at("entries")) {
         text::Entry entry;
         entry.key = AsciiKey(pair.at(0));
-        entry.value = EngineValue(code_page::Utf8ToUtf16(pair.at(1).get<std::string>()), polish);
+        entry.value = EngineValue(code_page::Utf8ToUtf16(pair.at(1).get<std::string>()), language);
         entries.push_back(std::move(entry));
     }
     return true;
@@ -256,6 +255,12 @@ std::u16string EngineValue(std::u16string_view value, bool polish)
     return units;
 }
 
+std::u16string EngineValue(std::u16string_view value, std::string_view language)
+{
+    if (language == "zh") return std::u16string(value);
+    return EngineValue(value, language == "pl");
+}
+
 bool LoadPack(const std::filesystem::path& pack, std::string_view language, std::vector<text::Entry>& entries, std::string& error,
         std::vector<std::string>* errors)
 {
@@ -282,7 +287,7 @@ bool LoadPack(const std::filesystem::path& pack, std::string_view language, std:
         for (size_t at = 0; at < entries.size(); ++at) index.emplace(LowerKey(entries[at].key), at);
         const auto apply = [&](const std::filesystem::path& patch, size_t keep) {
             try {
-                ApplyPatch(patch, language == "pl", entries, index, keep);
+                ApplyPatch(patch, language, entries, index, keep);
             } catch (const PatchFailure& failure) {
                 if (!errors) throw;
                 errors->push_back(failure.what());

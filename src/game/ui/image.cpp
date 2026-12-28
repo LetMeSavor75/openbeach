@@ -11,6 +11,7 @@
 #include "core/os.h"
 #include "game/game/diagnostics.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -72,9 +73,20 @@ void* Load(DecodeFunction decode, const char* path)
     auto pack = image::PackPath(path);
     if (!pack.empty()) {
         // PackPath answers `packs/base/<logical>`; the selected pack answers it, and the mod layer may shadow it.
-        pack = pack_path::Resolve(pack_path::Selected(), pack.lexically_relative("packs/base"));
+        const std::filesystem::path logical = pack.lexically_relative("packs/base");
+        pack = pack_path::Resolve(pack_path::Selected(), logical);
         std::string error;
         if (image::LoadPng(pack, decoded, error)) return BuildGameImage(decoded);
+        // The US edition (and the Chinese edition built on it) names its screens `<name>_us.tga`; the save loader asks for
+        // the unsuffixed loading screen (`data/screens/loading_<n>.tga`). Fall back to the `_us` picture when the base one
+        // is not in the pack.
+        const std::string stem = logical.stem().string();
+        if (logical.parent_path() == "images/screens" && stem.rfind("loading_", 0) == 0 && stem.find("_us") == std::string::npos &&
+                stem.size() > 8 && std::all_of(stem.begin() + 8, stem.end(), [](char c) { return c >= '0' && c <= '9'; })) {
+            const auto fallback = pack_path::Resolve(
+                    pack_path::Selected(), logical.parent_path() / ("loading_us_" + stem.substr(8) + ".png"));
+            if (image::LoadPng(fallback, decoded, error)) return BuildGameImage(decoded);
+        }
         game::FatalError("Cannot load %s: %s. Import the game data again", pack.string().c_str(), error.c_str());
         return nullptr;
     }

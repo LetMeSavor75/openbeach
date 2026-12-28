@@ -53,7 +53,7 @@ void DrawTextLine(TextRenderer* r, int x, int y, const Char16* text)
         extent = {surface->m_width, surface->m_height};
     }
     for (; *text; ++text) {
-        const auto& glyph = font.m_glyphs[*text];
+        const auto& glyph = text_renderer::GlyphAt(font, *text);
         int dx = r->m_x + x - ox, dy = r->m_y + y - oy;
         int sx = glyph.left, sy = glyph.top, ex = glyph.right, ey = glyph.bottom;
         if (dx <= right && dy <= bottom && dx + ex - sx >= left && dy + ey - sy >= top) {
@@ -75,7 +75,7 @@ void DrawTextLine(TextRenderer* r, int x, int y, const Char16* text)
                         drawn.source.right - drawn.source.left, drawn.source.bottom - drawn.source.top, direct ? 2 : 4);
         }
         x += glyph.right - glyph.left;
-        if (text[1]) x += font.m_kerning[*text * 255 + text[1]];
+        if (text[1] && !font.m_wideGlyphs) x += font.m_kerning[*text * 255 + text[1]];
     }
     if (direct) obl::ui::renderer::UnlockSurface(renderer);
 }

@@ -23,6 +23,7 @@
 #include "game/ui/cursor.h"
 #include "game/ui/gui_text_field.h"
 #include "game/ui/gui_manager_frame.h"
+#include "game/ui/font_construct.h"
 #include "game/ui/resolutions.h"
 #include "game/ui/gui_modes_place.h"
 #include "game/ui/gui_script_parse.h"
@@ -282,6 +283,7 @@ void DestroyListNodeCall(void* node)
 }
 void ReleaseFontCall(const void* font)
 {
+    if (font) ui::ReleaseWideGlyphs(static_cast<ui::BitmapFont*>(const_cast<void*>(font)));
     ui::images::ReleaseSlot(static_cast<void**>(const_cast<void*>(font)));
 }
 void DestructTooltipCall(void* tooltip)

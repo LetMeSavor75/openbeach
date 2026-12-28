@@ -5,6 +5,7 @@
 #include "core/pack_path.h"
 #include "core/png_read.h"
 #include "game/ui/font.h"
+#include "game/ui/font_construct.h"
 #include "game/ui/font_pack.h"
 #include "game/ui/image.h"
 #include "game/ui/renderer_api.h"
@@ -34,6 +35,7 @@ struct OverlayFont {
     int height = 0; // the tallest glyph
     ~OverlayFont()
     {
+        ui::ReleaseWideGlyphs(&font);
         if (!font.m_image) return;
         ui::images::Destruct(font.m_image);
         delete font.m_image;
@@ -62,9 +64,11 @@ OverlayFont* FindFont(const std::string& name)
     font->font.m_bold = loaded.bold;
     std::memcpy(font->font.m_glyphs, loaded.glyphs.data(), sizeof(font->font.m_glyphs));
     std::memcpy(font->font.m_kerning, loaded.kerning.data(), sizeof(font->font.m_kerning));
+    ui::AttachWideGlyphs(&font->font, loaded.wideGlyphs);
     font->font.m_image = static_cast<ui::RendererImage*>(ui::images::Construct(new ui::RendererImage, loaded.width, loaded.height, 8, 1));
     std::memcpy(font->font.m_image->m_pixels, loaded.pixels.data(), loaded.pixels.size());
     for (const ui::GlyphRect& glyph : font->font.m_glyphs) font->height = std::max(font->height, glyph.bottom - glyph.top);
+    for (const ui::WideGlyph& glyph : loaded.wideGlyphs) font->height = std::max(font->height, glyph.rect.bottom - glyph.rect.top);
     // The text encoding (Polish fonts take CP1250) follows the font's name.
     ui::TrackBitmapFont(&font->font, name.c_str());
     slot = std::move(font);

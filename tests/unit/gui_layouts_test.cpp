@@ -45,6 +45,7 @@ OBL_TEST_CASE("gui_layouts.resolve_follows_language_with_fallback")
     OBL_CHECK_EQ(std::string(gl::LanguageCode(0)), "*");
     OBL_CHECK_EQ(std::string(gl::LanguageCode(1)), "fr");
     OBL_CHECK_EQ(std::string(gl::LanguageCode(5)), "pl");
+    OBL_CHECK_EQ(std::string(gl::LanguageCode(6)), "zh");
     OBL_CHECK_EQ(std::string(gl::LanguageCode(9)), "*");
 
     OBL_CHECK_EQ(gl::Resolve(layouts, "main_menu", 0)->file, "main_menu.gui");

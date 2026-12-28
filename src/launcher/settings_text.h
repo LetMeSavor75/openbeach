@@ -1,6 +1,6 @@
 #pragma once
 
-// The words of the settings window (docs/build/settings-window.md) in the six languages the game has, so the window speaks
+// The words of the settings window (docs/build/settings-window.md) in the languages the game has, so the window speaks
 // the language selected in it. Every string is drawn with SDL's built-in 8x8 font, which draws ASCII only, so the texts are
 // written without accents, umlauts and Polish diacritics.
 

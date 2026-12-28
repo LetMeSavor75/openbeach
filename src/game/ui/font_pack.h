@@ -13,6 +13,8 @@ struct Font {
     std::array<int8_t, 65536> kerning{};
     int width = 0, height = 0;
     std::vector<uint8_t> pixels;
+    // Sorted Unicode glyphs of a wide (CJK) font; empty for the code-page fonts.
+    std::vector<ui::WideGlyph> wideGlyphs;
 };
 // Restores the byte-indexed metrics and glyph bits used by the current renderer.
 bool ReadFont(const std::filesystem::path& pack, std::string_view name, Font& font, std::string& error);

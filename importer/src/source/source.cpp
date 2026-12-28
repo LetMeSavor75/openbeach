@@ -20,6 +20,8 @@ constexpr KnownExe kKnownExes[] = {
         {"2f56a5a52128909e211609cbdaadfb2fd67883869660663e909dbd430ff6a401", ExeBuild::CdAug2002}, // UK/US CD
         {"2b2aa38d36fe34a799df7a6207f03c21b21afd028ef9e5f3a98137fbe26d52c0", ExeBuild::CdAug2002}, // French/German CD
         {"f9fd478d7f0dd8b345c4e3291b034456f47c542a92f32b88c3eb92a9013d9496", ExeBuild::UsCdAug2002}, // US CD (SpringBreak.exe)
+        // The Simplified Chinese edition (Xintiandi, 2003): the US executable localized with the GSoo text layer.
+        {"bd2e3b4ac6b2e2274c6b87bda310a03c15fe6e37b1df6d10d25d76b41554b02a", ExeBuild::ChineseAug2003},
 };
 
 struct KnownData {
@@ -41,6 +43,7 @@ std::string_view Name(ExeBuild build)
     switch (build) {
     case ExeBuild::DigitalOct2002: return "digital-2002-10";
     case ExeBuild::UsCdAug2002: return "us-2002-08";
+    case ExeBuild::ChineseAug2003: return "cn-2003-08";
     case ExeBuild::CdAug2002: break;
     }
     return "cd-2002-08";

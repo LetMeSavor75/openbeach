@@ -9,8 +9,8 @@ namespace obl::own_texts {
 
 namespace {
 
-// The languages of text_load::LanguageCode, in the order of Row::text.
-constexpr std::string_view kLanguages[] = {"en", "fr", "it", "de", "es", "pl"};
+// The languages of text_load::LanguageCode, in the order of Row::text. A row without a Chinese entry falls back to English.
+constexpr std::string_view kLanguages[] = {"en", "fr", "it", "de", "es", "pl", "zh"};
 constexpr size_t kLanguageCount = std::size(kLanguages);
 
 struct Row {
@@ -402,7 +402,8 @@ std::vector<text::Entry> Texts(std::string_view language)
 {
     const size_t lang = LanguageIndex(language);
     std::vector<text::Entry> texts;
-    for (const Row& row : kRows) texts.push_back({row.key, text_load::EngineValue(row.text[lang], language == "pl")});
+    for (const Row& row : kRows)
+        texts.push_back({row.key, text_load::EngineValue(row.text[lang] ? row.text[lang] : row.text[0], language)});
     return texts;
 }
 
@@ -410,7 +411,8 @@ std::vector<text::Entry> ModsScreenTexts(std::string_view language)
 {
     const size_t lang = LanguageIndex(language);
     std::vector<text::Entry> texts;
-    for (const Row& row : kModsRows) texts.push_back({row.key, text_load::EngineValue(row.text[lang], language == "pl")});
+    for (const Row& row : kModsRows)
+        texts.push_back({row.key, text_load::EngineValue(row.text[lang] ? row.text[lang] : row.text[0], language)});
     return texts;
 }
 

@@ -13,6 +13,7 @@ A source combines an **executable build** with a **data revision**. The converte
 | French/German CD (disc image or extracted disc) | `cd-2002-08` | `uk-2002-08` stamp, European tables | French, German, Italian, Polish, Spanish |
 | UK/US CD *Virtual Resort Spring Break* (disc image or extracted disc) | `cd-2002-08` | `uk-2002-08` | English (`text_uk.ble`) |
 | US CD *Virtual Resort: Spring Break* (disc image or extracted disc) | `us-2002-08` | `uk-2002-08` | English (`text_us.ble`) |
+| Simplified Chinese edition (installed hard-disk copy) | `cn-2003-08` | `uk-2002-08` | English (`text_us.ble`), Chinese (`Text_Tw.ble`) |
 | Late English CD (disc image or extracted disc) | `digital-2002-10` | `eu-2002-08` stamp, late scripts | English (`text_uk.ble`) |
 
 The digital release supplies `BeachLife.exe` (2002-10-22) and four dgVoodoo wrapper DLLs;
@@ -31,6 +32,12 @@ These hashes identify supported inputs; the importer keeps the matching table in
 | `cd-2002-08` | `2f56a5a52128909e211609cbdaadfb2fd67883869660663e909dbd430ff6a401` | 2008-07-09 (re-stamped) | UK/US CD |
 | `cd-2002-08` | `2b2aa38d36fe34a799df7a6207f03c21b21afd028ef9e5f3a98137fbe26d52c0` | 2002-08-17 | French/German CD |
 | `us-2002-08` | `f9fd478d7f0dd8b345c4e3291b034456f47c542a92f32b88c3eb92a9013d9496` | 2002-08-14 | US CD (`SpringBreak.exe`) |
+| `cn-2003-08` | `bd2e3b4ac6b2e2274c6b87bda310a03c15fe6e37b1df6d10d25d76b41554b02a` | 2003-08-14 | Simplified Chinese edition (`SpringBreak.exe`) |
+
+The Chinese edition is the US data (`uk-2002-08`) with the executable localized by the GSoo text layer: its
+`SpringBreak.ini` selects language slot 8 (`Text_Tw.ble`, real Unicode Chinese text), `Data/Screens/*_us.tga` carry
+localized pictures, and `GSooStatic.dll`, `GF_GB.IDX` and the `GF_gb*.FNT` / `gf_tw*.FNT` files supply the Chinese glyphs at
+run time. The converter reads the text table and accepts the executable; it does not execute or convert the GSoo font files.
 
 The CDs supply the same August game build for the tables the importer reads: the code and data sections of the
 French/German executable equal the European one's (only `.cms_d` and the bytes after the last section differ), and both

@@ -10,9 +10,41 @@
 #include <cstdint>
 
 namespace obl::text_renderer {
+// The glyph of a code unit: the font's wide Unicode table when it has one, otherwise (after the code-page encoding) the byte table.
+inline const ui::GlyphRect& EmptyGlyph()
+{
+    static const ui::GlyphRect kEmpty{0, 0, 0, 0};
+    return kEmpty;
+}
+inline const ui::GlyphRect& WideGlyphAt(const ui::BitmapFont& font, Char16 ch)
+{
+    const auto* begin = font.m_wideGlyphs;
+    const auto* end = begin + font.m_wideCount;
+    const auto found = std::lower_bound(begin, end, static_cast<uint32_t>(ch),
+            [](const ui::WideGlyph& glyph, uint32_t code) { return glyph.codePoint < code; });
+    if (found != end && found->codePoint == ch) return found->rect;
+    const auto question = std::lower_bound(begin, end, static_cast<uint32_t>(u'?'),
+            [](const ui::WideGlyph& glyph, uint32_t code) { return glyph.codePoint < code; });
+    if (question != end && question->codePoint == u'?') return question->rect;
+    return EmptyGlyph();
+}
+inline const ui::GlyphRect& GlyphAt(const ui::BitmapFont& font, Char16 ch)
+{
+    if (font.m_wideGlyphs) return WideGlyphAt(font, ch);
+    return font.m_glyphs[static_cast<unsigned char>(ch)];
+}
+// CJK ideographs, kana, hangul, compatibility forms and full-width punctuation: a line may break between any two of them.
+inline bool WideChar(Char16 ch)
+{
+    return ch >= 0x2E80;
+}
 // The metrics API truncates each advance to 16 bits; drawing adds signed kerning instead.
 inline uint32_t Advance(const ui::BitmapFont& font, const Char16* text)
 {
+    if (font.m_wideGlyphs) {
+        const auto& wide = GlyphAt(font, *text);
+        return static_cast<uint16_t>(wide.right - wide.left);
+    }
     const auto& g = font.m_glyphs[*text];
     int width = g.right - g.left;
     if (text[1]) width += font.m_kerning[*text * 255 + text[1]];
@@ -31,22 +63,21 @@ template<class Emit> void WrapMetrics(const ui::BitmapFont& font, const Char16* 
     const Char16* line = text;
     const Char16* word = text;
     const Char16* p = text;
-    uint32_t consumed = 0, inWord = 0, x = startX;
+    uint32_t x = startX;
     while (*p) {
         x += Advance(font, p);
-        if (p != text && *p != u' ' && p[-1] == u' ') {
-            inWord = 0;
-            word = p;
+        if (p != text) {
+            // A word starts after blanks, right after a wide character, or at every wide character (CJK has no spaces).
+            if ((*p != u' ' && (p[-1] == u' ' || WideChar(p[-1]))) || WideChar(*p)) word = p;
         }
-        if (*p != u' ') ++inWord;
-        if (x > width && inWord < consumed && word != line) {
-            emit(line, consumed - inWord);
+        if (x > width && word > line) {
+            uint32_t end = static_cast<uint32_t>(word - line);
+            while (end > 0 && line[end - 1] == u' ') --end;
+            emit(line, end);
             line = p = word;
-            consumed = inWord = 0;
             x = startX;
         } else {
             ++p;
-            ++consumed;
         }
     }
     emit(line, static_cast<uint32_t>(p - line));
@@ -89,34 +120,35 @@ template<class Emit> void DrawWrapped(const ui::TextRenderer& r, int x, int y, c
     const Char16* line = text;
     const Char16* word = text;
     const Char16* p = text;
-    uint32_t consumed = 0, inWord = 0;
     int currentX = x;
     while (*p) {
-        currentX += Advance(font, p);
-        bool forced = false;
-        if (p != text) {
-            if (*p != u' ' && p[-1] == u' ') {
-                inWord = 0;
-                word = p;
-            }
-            if (*p == u'~') {
-                ++p;
-                forced = true;
-                inWord = 0;
-                word = p;
-            }
+        if (p != text && *p == u'~') {
+            uint32_t end = static_cast<uint32_t>(p - line);
+            while (end > 0 && line[end - 1] == u' ') --end;
+            Text16 part(line, end);
+            emit(x, y, part.c_str());
+            y += 2 - descent;
+            if (r.m_height < static_cast<int>(font.m_size) + y) return;
+            line = ++p;
+            word = line;
+            currentX = x;
+            continue;
         }
-        if (*p != u' ' && (p == text || p[-1] != u'~')) ++inWord;
-        if ((r.m_width < currentX && inWord < consumed && word != line) || forced) {
-            Text16 part(line, consumed - inWord);
+        currentX += Advance(font, p);
+        if (p != text) {
+            // A word starts after blanks, right after a wide character, or at every wide character (CJK has no spaces).
+            if ((*p != u' ' && (p[-1] == u' ' || WideChar(p[-1]))) || WideChar(*p)) word = p;
+        }
+        if (r.m_width < currentX && word > line) {
+            uint32_t end = static_cast<uint32_t>(word - line);
+            while (end > 0 && line[end - 1] == u' ') --end;
+            Text16 part(line, end);
             emit(x, y, part.c_str());
             y += 2 - descent;
             if (r.m_height < static_cast<int>(font.m_size) + y) return;
             line = p = word;
-            consumed = inWord = 0;
             currentX = x;
         } else {
-            ++consumed;
             ++p;
         }
     }

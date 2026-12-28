@@ -60,7 +60,7 @@ std::string MakeDefaultFile()
     return text;
 }
 
-constexpr const char* kLanguageNames[] = {"English", "French", "Italian", "German", "Spanish", "Polish"};
+constexpr const char* kLanguageNames[] = {"English", "French", "Italian", "German", "Spanish", "Polish", "Chinese"};
 static_assert(std::size(kLanguageNames) == text_load::kLanguageCount);
 
 bool ReadBool(const fs::path& path, const char* section, const char* key, bool fallback)

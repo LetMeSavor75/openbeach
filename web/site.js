@@ -9,7 +9,7 @@
 // Absolute paths: the page is also served at /pl/, /de/ and so on.
 const kGameScript = "/OpenBeach.js";
 const kImportWorker = "/import_worker.js";
-const kLanguageNames = {en: "English", fr: "Français", it: "Italiano", de: "Deutsch", es: "Español", pl: "Polski"};
+const kLanguageNames = {en: "English", fr: "Français", it: "Italiano", de: "Deutsch", es: "Español", pl: "Polski", zh: "简体中文"};
 const kLayers = ["import", "loading", "start", "ended", "failed"];
 
 const element = (id) => document.getElementById(id);

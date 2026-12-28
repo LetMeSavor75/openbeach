@@ -86,7 +86,7 @@ std::u16string Utf8ToEngine(std::string_view utf8)
         }
         if (cp <= 0xFFFFu) wide.push_back(static_cast<char16_t>(cp));
     }
-    return text_load::EngineValue(wide, false);
+    return text_load::EngineValue(wide, ui::text_table::Language());
 }
 
 void Fill(int x0, int y0, int x1, int y1, uint32_t rgb)

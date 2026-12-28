@@ -55,6 +55,7 @@ void* BuildBitmapFont(BitmapFont* font, const char* name)
     font->m_bold = loaded.bold;
     std::memcpy(font->m_glyphs, loaded.glyphs.data(), sizeof(font->m_glyphs));
     std::memcpy(font->m_kerning, loaded.kerning.data(), sizeof(font->m_kerning));
+    AttachWideGlyphs(font, loaded.wideGlyphs);
     font->m_image = static_cast<RendererImage*>(ui::images::Construct(new RendererImage, loaded.width, loaded.height, 8, 1));
     std::memcpy(font->m_image->m_pixels, loaded.pixels.data(), loaded.pixels.size());
     return font;
@@ -93,11 +94,30 @@ void DriveBitmap(int count)
         auto* font = static_cast<BitmapFont*>(std::calloc(1, sizeof(BitmapFont)));
         construct(font, name.c_str());
         FreeGameImage(font->m_image);
+        ReleaseWideGlyphs(font);
         std::free(font);
     }
 }
 
 } // namespace
+
+void AttachWideGlyphs(BitmapFont* font, const std::vector<WideGlyph>& glyphs)
+{
+    ReleaseWideGlyphs(font);
+    if (glyphs.empty()) return;
+    auto* copy = new WideGlyph[glyphs.size()];
+    std::copy(glyphs.begin(), glyphs.end(), copy);
+    font->m_wideGlyphs = copy;
+    font->m_wideCount = static_cast<uint32_t>(glyphs.size());
+}
+
+void ReleaseWideGlyphs(BitmapFont* font)
+{
+    if (!font) return;
+    delete[] font->m_wideGlyphs;
+    font->m_wideGlyphs = nullptr;
+    font->m_wideCount = 0;
+}
 
 void* ConstructBitmapFont(void* font, const char* name)
 {

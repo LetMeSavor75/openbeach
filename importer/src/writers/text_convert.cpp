@@ -32,6 +32,9 @@ struct TableFile {
 constexpr TableFile kTableFiles[] = {{"text_uk.ble", "en", "text_us.ble"}, {"text_french.ble", "fr", nullptr},
         {"text_italian.ble", "it", nullptr}, {"text_german.ble", "de", nullptr}, {"text_spanish.ble", "es", nullptr},
         {"text_polish.ble", "pl", nullptr}};
+// The Simplified Chinese edition (Xintiandi, 2003) ships this table beside text_us.ble. Unlike the original tables its values
+// are real UTF-16 characters, not code-page bytes, so conversion leaves them as they are. Its SpringBreak.ini selects slot 8.
+constexpr TableFile kChineseTable = {"Text_Tw.ble", "zh", nullptr};
 
 // The installed path of a table, under either of its names.
 std::optional<std::string> FindTableFile(const ByteSource& source, const TableFile& table)
@@ -141,7 +144,7 @@ bool ConvertText(const std::string& language, std::span<const uint8_t> file, con
         value.reserve(entry.value.size());
         for (char16_t unit : entry.value) {
             unsigned code = unit;
-            if (unit <= 0xFF) {
+            if (language != "zh" && unit <= 0xFF) {
                 code = CodePoint(polish, unit);
                 // Undefined bytes keep their C1 code point (U+0080..U+009F), as code_page.h does for Windows-1252.
                 if (code == kUndefinedCodePoint) code = unit;
@@ -181,6 +184,15 @@ bool ConvertTexts(const ByteSource& source, PackSink& out, const json_schema::Re
             }
             ++converted;
         }
+        if (const auto path = FindTableFile(source, kChineseTable)) {
+            std::vector<uint8_t> bytes;
+            if (!ReadBoundedFile(source, *path, kMaxFileBytes, bytes, error)) return false;
+            if (!ConvertText(kChineseTable.language, bytes, schemas, sink, error)) {
+                error = std::string(kChineseTable.file) + ": " + error;
+                return false;
+            }
+            ++converted;
+        }
         if (converted == 0) {
             error = "no text tables found in installation Data/";
             return false;
@@ -194,7 +206,11 @@ bool ConvertTexts(const ByteSource& source, PackSink& out, const json_schema::Re
 
 std::string InstalledLanguage(const ByteSource& source)
 {
-    const auto bytes = source.ReadAll("BeachLife.ini");
+    // The US executable (SpringBreak.exe) names its settings SpringBreak.ini. The Chinese edition ships both files and its
+    // SpringBreak.ini holds the language slot 8; read it when it is there, otherwise the BeachLife.ini of the other editions.
+    std::string ini = "BeachLife.ini";
+    if (const auto usIni = FindFile(source, "SpringBreak.ini")) ini = *usIni;
+    const auto bytes = source.ReadAll(ini);
     if (!bytes) return {};
     std::istringstream in(std::string(bytes->begin(), bytes->end()));
     std::string line;
@@ -207,9 +223,9 @@ std::string InstalledLanguage(const ByteSource& source)
             const std::string value = line.substr(9);
             int index = -1;
             const auto result = std::from_chars(value.data(), value.data() + value.size(), index);
-            if (result.ec != std::errc{} || result.ptr != value.data() + value.size() || index < 0 ||
-                    index >= static_cast<int>(std::size(kTableFiles)))
-                return {};
+            if (result.ec != std::errc{} || result.ptr != value.data() + value.size() || index < 0) return {};
+            if (index == 8) return FindTableFile(source, kChineseTable) ? std::string(kChineseTable.language) : std::string{};
+            if (index >= static_cast<int>(std::size(kTableFiles))) return {};
             return kTableFiles[index].language;
         }
     }
@@ -220,6 +236,7 @@ bool HasTextTable(const ByteSource& source, std::string_view language)
 {
     for (const auto& table : kTableFiles)
         if (language == table.language) return FindTableFile(source, table).has_value();
+    if (language == kChineseTable.language) return FindTableFile(source, kChineseTable).has_value();
     return false;
 }
 
@@ -229,6 +246,7 @@ std::string ChooseLanguage(const ByteSource& source, std::string_view preferred)
     if (HasTextTable(source, preferred)) return std::string(preferred);
     for (const auto& table : kTableFiles)
         if (HasTextTable(source, table.language)) return table.language;
+    if (FindTableFile(source, kChineseTable)) return kChineseTable.language;
     return {};
 }
 

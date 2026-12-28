@@ -3,7 +3,7 @@
 // The game numbers its languages like BeachLife.ini's [Language] Language=<index>; the importer names them by these codes.
 "use strict";
 
-const kLanguages = ["en", "fr", "it", "de", "es", "pl"];
+const kLanguages = ["en", "fr", "it", "de", "es", "pl", "zh"];
 
 // The code of a browser language tag ("pl-PL": "pl"); the importer ignores one it does not know.
 function browserLanguage(tag) {
@@ -19,7 +19,7 @@ function languageOfIni(text) {
             inSection = line.toLowerCase() === "[language]";
         } else if (inSection) {
             const match = /^language\s*=\s*(\d+)\s*$/i.exec(line);
-            if (match) return kLanguages[Number(match[1])] || null;
+            if (match) return Number(match[1]) === 8 ? "zh" : kLanguages[Number(match[1])] || null;
         }
     }
     return null;

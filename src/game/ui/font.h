@@ -7,12 +7,20 @@ struct RendererImage; // game/ui/renderer_types.h
 struct GlyphRect {
     uint16_t left, top, right, bottom;
 };
+// One glyph of a wide font, looked up by Unicode code point instead of a code-page byte.
+struct WideGlyph {
+    uint32_t codePoint;
+    GlyphRect rect;
+};
 struct BitmapFont {
     RendererImage* m_image;
     GlyphRect m_glyphs[256];
     int8_t m_kerning[65536];
     uint32_t m_size;
     uint32_t m_bold;
+    // Wide fonts (CJK): sorted by code point, owned by the font; null for the original 256-glyph fonts.
+    const WideGlyph* m_wideGlyphs;
+    uint32_t m_wideCount;
 };
 struct GdiFont {
     RendererImage* m_image;

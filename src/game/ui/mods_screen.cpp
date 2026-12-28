@@ -164,7 +164,7 @@ std::u16string Utf8ToEngine(std::string_view utf8)
         else
             wide.push_back(u'?');
     }
-    return text_load::EngineValue(wide, ui::text_table::Language() == "pl");
+    return text_load::EngineValue(wide, ui::text_table::Language());
 }
 
 std::u16string Lookup(const char* key)

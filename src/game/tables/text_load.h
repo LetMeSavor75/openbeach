@@ -13,9 +13,9 @@
 namespace obl::text_load {
 
 // The settings language indices are 0 .. kLanguageCount - 1.
-inline constexpr unsigned kLanguageCount = 6;
+inline constexpr unsigned kLanguageCount = 7;
 
-// Convert the settings language index to en, fr, it, de, es or pl; unsupported indices fall back to English.
+// Convert the settings language index to en, fr, it, de, es, pl or zh; unsupported indices fall back to English.
 const char* LanguageCode(unsigned index);
 
 // Startup selection: keep an imported language, otherwise use the first available language in settings order.
@@ -40,6 +40,8 @@ bool IsPolish(const text::Table& table);
 // Windows-1252 otherwise) becomes its byte, the C1 code point of an undefined byte stays, and any other unit passes through. The Polish
 // table has 17 units above 0xFF: the converter writes them with the code point of their byte, so they fold to that byte as well.
 std::u16string EngineValue(std::u16string_view value, bool polish);
+// The same for a language code: "zh" keeps its real Unicode characters (the Chinese text table is not code-page encoded).
+std::u16string EngineValue(std::u16string_view value, std::string_view language);
 
 // Reads `<pack>/text/<language>.json` (validated against obl.text) into `entries` in file order, with the engine's units. A pack
 // without this language's file gives no entries and no error, as an empty table is given for a missing file. An invalid

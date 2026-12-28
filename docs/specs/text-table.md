@@ -49,7 +49,7 @@ from the settings; when its table was not imported, another imported one is used
     These tests skip when the game data is not prepared.
 
 ### Language packs
-14. The settings' language number picks a pack file: 0 en, 1 fr, 2 it, 3 de, 4 es, 5 pl, any other number en; the file is
+14. The settings' language number picks a pack file: 0 en, 1 fr, 2 it, 3 de, 4 es, 5 pl, 6 zh, any other number en; the file is
     `text/<code>.json` (`text_load.language_codes_follow_the_settings_order`).
 15. Loading a pack reads its key and value pairs in file order; a missing file loads with no entries and no error; a file that
     does not follow the text pack format fails, names the file in the error and leaves no entries
@@ -61,8 +61,9 @@ from the settings; when its table was not imported, another imported one is used
 17. A fallback changes only the table's language: the language saved in the settings stays the requested one
     (`text_load.l0_fallback_keeps_requested_language`).
 18. The text the engine draws is turned into the code page of the language: Polish uses Windows-1250, the others
-    Windows-1252; ASCII, Latin-1 units and units the code page has no byte for pass unchanged
-    (`text_load.engine_value_returns_code_page_bytes`).
+    Windows-1252; ASCII, Latin-1 units and units the code page has no byte for pass unchanged. Chinese (`zh`) is not code-page
+    encoded: the Unicode characters of its table (and of its own texts) stay as they are
+    (`text_load.engine_value_returns_code_page_bytes`, `text_load.chinese_keeps_unicode_values`).
 
 ## Edge cases
 - Keys that collide in a small table (modulus 3) wrap around the slot array; the last slot continues at slot 0

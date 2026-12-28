@@ -85,7 +85,7 @@ bool BuildPackManifest(const PackSink& pack, const Source& source, std::optional
         }
         // Match startup's fallback order when the INI language has no imported table.
         language = languages.front();
-        for (const char* candidate : {"en", "fr", "it", "de", "es", "pl"}) {
+        for (const char* candidate : {"en", "fr", "it", "de", "es", "pl", "zh"}) {
             if (std::find(languages.begin(), languages.end(), candidate) == languages.end()) continue;
             language = candidate;
             break;

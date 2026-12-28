@@ -12,6 +12,10 @@
 | `text_german.ble` | `de` |
 | `text_spanish.ble` | `es` |
 | `text_polish.ble` | `pl` |
+| `Text_Tw.ble` | `zh` (US-based Simplified Chinese edition) |
+
+The Chinese table holds real UTF-16 characters instead of code-page bytes; its values pass through unchanged. Its INI is
+`SpringBreak.ini`, whose `Language=8` names that table.
 
 A revision may lack some of them ([sources.md](../sources.md)): a missing table is skipped, and an installation with none
 is an error. `text_uk.ble` and `text_us.ble` are the same language: an edition has one of them, and a copy carrying both

@@ -69,6 +69,7 @@ std::string_view LanguageCode(int language)
     case 3: return "de";
     case 4: return "es";
     case 5: return "pl";
+    case 6: return "zh";
     default: return kFallback;
     }
 }

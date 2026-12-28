@@ -72,7 +72,8 @@ bool ImportPack(
                                             : InstalledLanguage(source);
     const bool hasExe = FindExe(source).has_value(); // a missing executable is the first step's message
     if (language.empty() && (hasExe || !pick)) {
-        error = pick ? "your copy of the game has no text tables" : "BeachLife.ini has no valid Language.Language; choose the language";
+        error = pick ? "your copy of the game has no text tables"
+                     : "the game's INI (BeachLife.ini or SpringBreak.ini) has no valid Language.Language; choose the language";
         return false;
     }
     // Texts in a language the copy lacks would end in another language's table (or none); say so before anything is written.

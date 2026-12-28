@@ -328,6 +328,32 @@ OBL_TEST_CASE("convert.us_edition_text_table_is_english")
     OBL_CHECK_EQ(doc["entries"][0][1], "Value");
 }
 
+OBL_TEST_CASE("convert.chinese_table_uses_unicode_and_slot_eight")
+{
+    // The Simplified Chinese edition: Text_Tw.ble has real Unicode values and SpringBreak.ini selects language slot 8.
+    const obl::test::TempPath root("obl-text-zh");
+    std::filesystem::create_directories(root.path / "Data");
+    const auto table = Encode(Table(Pair(u"KEY", u"\u8425\u4e1a\u4e2d")));
+    std::ofstream(root.path / "Data" / "Text_Tw.ble", std::ios::binary)
+            .write(reinterpret_cast<const char*>(table.data()), static_cast<std::streamsize>(table.size()));
+    std::ofstream(root.path / "SpringBreak.ini", std::ios::binary) << "[Language]\r\nLanguage=8\r\n";
+    const auto source = obl::convert::OpenDirectorySource(root.path);
+    OBL_CHECK(HasTextTable(*source, "zh"));
+    OBL_CHECK(!HasTextTable(*source, "en"));
+    OBL_CHECK_EQ(InstalledLanguage(*source), std::string("zh"));
+    OBL_CHECK_EQ(ChooseLanguage(*source, "en"), std::string("zh"));
+
+    int files = 0;
+    std::string error;
+    OBL_REQUIRE(ConvertTexts(*source, *obl::convert::OpenDirectorySink(root.path / "out"), Schemas(), files, error));
+    OBL_CHECK_EQ(files, 1);
+    const auto doc = nlohmann::json::parse(ReadFile(root.path / "out" / "text" / "zh.json"));
+    OBL_CHECK_EQ(doc["language"], "zh");
+    OBL_REQUIRE(doc["entries"].size() == 1);
+    OBL_CHECK_EQ(doc["entries"][0][0], "KEY");
+    OBL_CHECK_EQ(doc["entries"][0][1], "\xe8\x90\xa5\xe4\xb8\x9a\xe4\xb8\xad");
+}
+
 OBL_TEST_CASE("convert.installed_language_reads_the_game_ini")
 {
     const obl::test::TempPath root("obl-installed-language");

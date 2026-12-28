@@ -90,11 +90,22 @@ OBL_TEST_CASE("text_load.pack_table_reads_entries_and_refuses_bad_files")
 
 OBL_TEST_CASE("text_load.language_codes_follow_the_settings_order")
 {
-    // Language indices select English, French, Italian, German, Spanish or Polish; other values use English.
+    // Language indices select English, French, Italian, German, Spanish, Polish or Chinese; other values use English.
     OBL_CHECK(std::string(text_load::LanguageCode(0)) == "en");
     OBL_CHECK(std::string(text_load::LanguageCode(5)) == "pl");
-    OBL_CHECK(std::string(text_load::LanguageCode(6)) == "en");
+    OBL_CHECK(std::string(text_load::LanguageCode(6)) == "zh");
+    OBL_CHECK(std::string(text_load::LanguageCode(7)) == "en");
     OBL_CHECK(text_load::PackPath("pl") == "text/pl.json");
+    OBL_CHECK(text_load::PackPath("zh") == "text/zh.json");
+}
+
+OBL_TEST_CASE("text_load.chinese_keeps_unicode_values")
+{
+    // Chinese tables hold real Unicode characters: no code-page mapping applies to its text or its own texts.
+    OBL_CHECK(text_load::EngineValue(u"营业中", "zh") == u"营业中");
+    OBL_CHECK(text_load::EngineValue(Unit(0x00E9), "zh") == Unit(0x00E9));
+    OBL_CHECK(text_load::EngineValue(Unit(0x00E9), "en") == Unit(0xE9));
+    OBL_CHECK(text_load::EngineValue(Unit(0x00E9), "pl") == Unit(0xE9));
 }
 
 OBL_TEST_CASE("text_load.missing_language_falls_back_and_notifies_once")

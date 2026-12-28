@@ -10,8 +10,8 @@ namespace obl::own_credits {
 
 namespace {
 
-// The languages of text_load::LanguageCode, in the order of Row::text.
-constexpr std::string_view kLanguages[] = {"en", "fr", "it", "de", "es", "pl"};
+// The languages of text_load::LanguageCode, in the order of Row::text. A row without a Chinese entry falls back to English.
+constexpr std::string_view kLanguages[] = {"en", "fr", "it", "de", "es", "pl", "zh"};
 constexpr size_t kLanguageCount = std::size(kLanguages);
 
 struct Row {
@@ -69,7 +69,7 @@ std::vector<text::Entry> Texts(std::string_view language)
     std::vector<text::Entry> texts;
     for (size_t i = 0; i < std::size(kRows); ++i)
         texts.push_back({"CREDIT_ENTRY_" + std::to_string(kFirstLine + static_cast<int>(i)),
-                text_load::EngineValue(kRows[i].text[lang], language == "pl")});
+                text_load::EngineValue(kRows[i].text[lang] ? kRows[i].text[lang] : kRows[i].text[0], language)});
     return texts;
 }
 

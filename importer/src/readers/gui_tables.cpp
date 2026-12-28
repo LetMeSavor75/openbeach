@@ -90,7 +90,9 @@ void FillBrowserDefinitions(ExeGuiTables& out)
 }
 
 // The credits table by its structure: 20-byte rows {font, line, color, isLong, kind}, a title row (line 999) followed by
-// the lines in strictly rising order from 0; it ends at the first row that breaks that shape and must be unique.
+// rows with line 0..998; it ends at the end row (kind 1) or the first row that breaks that shape and must be unique. The
+// original tables rise monotonically; the Chinese edition inserts its localization team's rows (higher line numbers) in the
+// middle, so the order alone cannot delimit the table.
 constexpr uint32_t kCreditRowSize = 20;
 constexpr int32_t kCreditTitleLine = 999;
 constexpr int32_t kMaxCreditFontOrKind = 255;
@@ -120,9 +122,9 @@ bool FindCredits(const PeFile& exe, ExeGuiTables& out, std::string& error)
             std::vector<GuiCreditRow> rows{*title};
             for (size_t at = pos + kCreditRowSize;; at += kCreditRowSize) {
                 auto row = CreditRowAt(data, at);
-                const int32_t previous = rows.size() == 1 ? -1 : rows.back().line;
-                if (!row || row->line <= previous || row->line >= kCreditTitleLine) break;
+                if (!row || row->line < 0 || row->line >= kCreditTitleLine) break;
                 rows.push_back(*row);
+                if (row->kind == 1) break; // the end row that starts the credits end timer
             }
             if (rows.size() < 2 || rows[1].line != 0) continue;
             if (found) {

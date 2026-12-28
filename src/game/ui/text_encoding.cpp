@@ -20,11 +20,12 @@ std::unordered_set<const void*> g_polishFonts;
 const Char16* EncodedText(const void* renderer, const Char16* text, Text16& encoded)
 {
     if (!text) return text;
+    const auto* font = static_cast<const ui::TextRenderer*>(renderer)->m_font;
+    // A wide (CJK) font draws real Unicode characters; there is no code-page byte form for them.
+    if (font && font->m_wideGlyphs) return text;
     const Char16* first = text;
     while (*first && *first <= 0xff) ++first;
     if (!*first) return text;
-
-    const auto* font = static_cast<const ui::TextRenderer*>(renderer)->m_font;
     const bool polish = g_polishFonts.contains(font);
     encoded.assign(text);
     for (Char16& ch : encoded) {

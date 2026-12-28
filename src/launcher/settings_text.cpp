@@ -193,9 +193,10 @@ constexpr Texts kPolish{
         "Graj",
 };
 
-// In the game's language order: English, French, Italian, German, Spanish, Polish.
-constexpr const Texts* kTexts[] = {&kEnglish, &kFrench, &kItalian, &kGerman, &kSpanish, &kPolish};
-constexpr const char* kLanguageNames[] = {"English", "Francais", "Italiano", "Deutsch", "Espanol", "Polski"};
+// In the game's language order: English, French, Italian, German, Spanish, Polish, Chinese. The settings window's built-in
+// font is ASCII only, so Chinese falls back to the English words and names its language "Chinese".
+constexpr const Texts* kTexts[] = {&kEnglish, &kFrench, &kItalian, &kGerman, &kSpanish, &kPolish, &kEnglish};
+constexpr const char* kLanguageNames[] = {"English", "Francais", "Italiano", "Deutsch", "Espanol", "Polski", "Chinese"};
 static_assert(std::size(kTexts) == std::size(kLanguageNames));
 
 } // namespace
